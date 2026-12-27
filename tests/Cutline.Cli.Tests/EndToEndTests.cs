@@ -31,6 +31,17 @@ public sealed class EndToEndTests : IDisposable
     }
 
     [Fact]
+    public async Task Redirected_output_is_utf8_on_every_platform()
+    {
+        _repository.Write("notes/überblick.md", "notes\n");
+
+        ProcessResult result = await PlanAsync("--json");
+
+        Assert.Equal(0, result.ExitCode);
+        Assert.Contains("\"path\": \"notes/überblick.md\"", result.Output, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Shared_setting_and_lockfile_changes_match_the_golden_fallback()
     {
         _repository.Append("Directory.Build.props", "<!-- changed -->\n");

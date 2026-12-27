@@ -80,11 +80,19 @@ internal sealed class FixtureRepository : IDisposable
     public IReadOnlyList<string> Fingerprint() =>
     [
         .. _directory.EnumerateFileSystemInfos("*", SearchOption.AllDirectories)
-            .Select(entry => entry is FileInfo file
-                ? $"{file.FullName} {file.LastWriteTimeUtc:O} {Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(file.FullName)))}"
-                : $"{entry.FullName} {entry.LastWriteTimeUtc:O}")
+            .Select(Describe)
             .Order(StringComparer.Ordinal),
     ];
+
+    private static string Describe(FileSystemInfo entry)
+    {
+        // Enumeration on Windows returns the times stored in the parent folder, which NTFS may update late. Refresh
+        // asks the entry itself, so a change made before the first fingerprint cannot surface in the second one.
+        entry.Refresh();
+        return entry is FileInfo file
+            ? $"{file.FullName} {file.LastWriteTimeUtc:O} {Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(file.FullName)))}"
+            : $"{entry.FullName} {entry.LastWriteTimeUtc:O}";
+    }
 
     public void Dispose()
     {
