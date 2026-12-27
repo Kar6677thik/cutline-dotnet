@@ -1,6 +1,6 @@
 # Design
 
-Covers M1 and M2 in detail. M3 is added here before it is coded. Scope: [SPEC.md](SPEC.md). Decisions: [adr/](adr/).
+Covers M1, M2 and M3. Scope: [SPEC.md](SPEC.md). Decisions: [adr/](adr/).
 
 ## M1 requirements
 
@@ -57,7 +57,7 @@ cutline run --solution <path> [--timeout-minutes <n>] [--plain|--json] [-- <dotn
 - The base is any revision that names a commit. It is compared with the working tree: committed, staged, unstaged and untracked changes all count. Renames appear as a deletion and an addition.
 - Unknown, repeated and conflicting options are errors.
 - stdout carries only the result, stderr only diagnostics.
-- The table below is for `plan` and `why`. `run` has [its own](#exit-status).
+- The table below is for `plan` and `why`. [`run`](#exit-status) and [`whodunit`](#the-command-1) have their own.
 
 | Exit code | Meaning |
 |---|---|
@@ -224,6 +224,147 @@ A replay is a calculation from real timing. To show how far it can be trusted, t
 
 Filtering, reordering or retrying tests in any command, per-class timing advice, Microsoft.Testing.Platform runners, and predictions for solutions that were not measured.
 
+## M3: whodunit
+
+### Requirements
+
+- Find the smallest set of edits that reproduces one known test failure, by trying every combination. No heuristics, so no combination is assumed to pass or fail.
+- Never count a build error, a timeout or another failure as the target failure ([ADR-0001](adr/0001-failure-identity.md)).
+- Claim no more than the verdicts support ([ADR-0004](adr/0004-exhaustive-search-claims.md)).
+
+| Requirement | Target | How it is checked |
+|---|---|---|
+| Distinct combinations | at most 64 (1 to 6 edit groups) | manifest validation |
+| Runs per combination | 1, plus 1 more for the full set, plus 2 for every rechecked set | unit tests |
+| Concurrency | one `dotnet` command at a time with `-m:1`, build servers off | by construction |
+| Memory envelope | 2 CPU, 2 GiB | not measured |
+| Disk | one trial copy at a time, deleted after its trial | adapter tests |
+| Original fixture unchanged | byte-for-byte, write times included, `.git` in it included | fingerprint before and after every run, independent fingerprint in tests |
+| Time limit | 5 minutes per trial unless told otherwise | adapter test |
+
+### The command
+
+```text
+cutline whodunit --fixture <directory> [--guess <group>[,<group>...]] [--timeout-minutes <n>] [--plain|--json]
+```
+
+- `--timeout-minutes` limits each trial, not the search (1 to 60, default 5).
+- `--guess` names edit groups. Without it, a guess is asked for on stderr before the first trial, but only when stdin and stderr are terminals and `--json` is absent. An empty line skips it. An unknown group on the command line is an invalid request.
+- Progress goes to stderr, one line per trial. stdout carries only the report.
+
+| Exit code | Meaning | Report on stdout |
+|---|---|---|
+| 0 | `global-minimum`, and the original fixture is unchanged | yes |
+| 1 | any other conclusion, or the original fixture changed during the search | yes |
+| 2 | invalid request, or the exercise was rejected | no |
+| 3 | `dotnet`, the named SDK or the temp folder cannot be used | no |
+| 130 | cancelled | partial, once the first trial has started |
+
+### Exercise format
+
+`whodunit.json` in the fixture folder. `fixtures/checkout` is the only bundled exercise, and its format is the only one accepted.
+
+| Field | Rule |
+|---|---|
+| `schemaVersion` | 1 |
+| `exercise` | short lower-case name |
+| `solution` | the `.slnx` file, listed in `baseline` |
+| `sdk` | exact version; `global.json` must name it with `rollForward` `disable`, and `dotnet --version` must agree |
+| `seed` | orders equally large combinations, so that repeats run in the same order |
+| `baseline` | path and SHA-256 of every file in the fixture except `whodunit.json` |
+| `target.test` | fully qualified name: namespace, class and method |
+| `target.signature` | `assertion`, `expected`, `actual` as defined in ADR-0001 |
+| `groups` | 1 to 6; each has `id`, `title` and at least one entry in `edits` |
+| `edits` | `name`, `file` (a `.cs` file in `baseline`), `oldText`, `newText` |
+
+- A span is the only place in the baseline file where `oldText` occurs. No two spans of an exercise may overlap, so edits can be applied in any order with the same result.
+- Unknown, missing and repeated fields are errors. There is no field for a command, an argument or an environment variable.
+- `bin`, `obj` and a top-level `.git` are ignored and never copied. Any other file that is not in `baseline`, any link, any path that leaves the fixture, and any hash mismatch rejects the exercise before anything runs.
+- The hashes detect accidental changes. They are not a signature: an exercise is still code, and only trusted ones may be run.
+
+### Data flow
+
+```mermaid
+sequenceDiagram
+  participant C as Cutline.Cli
+  participant S as SolveExercise
+  participant R as ExerciseReader
+  participant D as DotnetTrialRunner
+  participant J as TrialJudge
+  participant V as VerdictTable
+  C->>S: fixture folder, trial limit
+  S->>R: validate, read baseline into memory, fingerprint
+  S->>C: ask for a guess
+  loop each combination, then rechecks
+    S->>D: edited files
+    D-->>S: exit status, result files
+    S->>J: evidence and target
+    J-->>V: PASS, SAME_FAILURE or UNRESOLVED
+  end
+  S->>V: conclude
+  S->>R: fingerprint again
+  S-->>C: report
+```
+
+1. The empty set must pass and the full set must show the target failure twice. Otherwise the conclusion is `not-reproduced` and the search does not start.
+2. Every other combination runs once, by increasing size.
+3. Every set that fails while no smaller subset of it fails is a candidate. It and each of its direct subsets run twice more. A contradiction makes a set UNRESOLVED, which can create new candidates, so this repeats until every candidate is rechecked.
+
+A trial writes the edited baseline into a new folder and runs `dotnet test <solution> -m:1 --nologo --logger trx --results-directory <folder>` there. It uses no git. The child gets only an allowlist of environment variables, so tokens in the user's environment do not reach it. Packages come from the user's NuGet cache; one that is missing is downloaded from nuget.org.
+
+### Verdicts
+
+| Verdict | Condition |
+|---|---|
+| `pass` | the target test passed, and the exit status is 0 or explained by other failed tests |
+| `same-failure` | the target test failed with the signature of the manifest, and the exit status is not 0 |
+| `unresolved` | everything else, with one of the reasons below |
+
+| Reason | Meaning |
+|---|---|
+| `build-error` | nonzero status and no result file: restore or build failed |
+| `timeout` | the trial reached its time limit |
+| `missing-test` | the target test was not reported or did not run |
+| `different-failure` | the target test failed with another or an unrecognized signature |
+| `runner-error` | a result file is unreadable, or the test platform reported an error that no failed test explains |
+| `conflicting-results` | results contradict the exit status, the test was reported twice, or repeats disagree |
+
+A failure of another test does not change the verdict of the target test. It is counted in `otherFailures`.
+
+### Conclusions
+
+| Conclusion | Meaning |
+|---|---|
+| `global-minimum` | a confirmed set exists and every smaller combination passed |
+| `local-minimum` | a confirmed set exists, but a smaller combination has no passing verdict |
+| `inconclusive` | no candidate could be confirmed |
+| `not-reproduced` | the empty set did not pass, or the full set did not show the target failure twice |
+| `cancelled` | partial verdicts, no claim |
+
+A set is confirmed when it showed the target failure in every run and every direct subset passed in every run. Confirmed sets of equal size are ties and all are listed. Unresolved combinations that could still hide another minimal set are listed as unresolved alternatives.
+
+The JSON has its own `schemaVersion`, 1. The golden files `whodunit-solved.json` and `whodunit-blocked.json` in `tests/Cutline.Cli.Tests/Goldens/` are the reference.
+
+### Failure modes
+
+| Situation | Behaviour |
+|---|---|
+| Ctrl+C | process tree killed, trial folder deleted, partial report, exit 130 |
+| Trial reaches its limit | process tree killed, trial is `unresolved`, the search continues |
+| Trial folder cannot be deleted | retried for a second, then named on stderr |
+| The .NET tools leave their own temp files | not removed: on Linux about two empty folders per trial, with random names that cannot be told apart from those of other programs |
+| Temp folder full or not writable while a copy is written | exit 3; finished verdicts are on stderr |
+| Killed without a chance to clean up | child processes may finish on their own, and a `cutline-whodunit-*` folder stays in the temp folder; later runs do not touch it |
+| Fixture edited during the search | trials use the copy in memory; the report says `changed`, exit 1 |
+
+### Capacity
+
+The bundled exercise needs 71 trials when nothing is flaky: 64 combinations, one repeat of the full set and six rechecks. The worst case is 193 (each combination rechecked twice). Trials run in sequence, so time grows with their number; measured times are in `results/`.
+
+### Out of scope for M3
+
+Finding edits in a git diff, delta debugging, more than six groups, parallel trials, other test frameworks and assertion formats, and exercises that are not in the bundled format. A result says which of these edits reproduce this failure in this exercise. It says nothing about causes beyond it.
+
 ## Dependencies
 
 | Package | Use | Licence |
@@ -247,6 +388,7 @@ Arguments are parsed by hand, and property-style tests use seeded generators, so
 | `make test` | `dotnet test Cutline.slnx --no-build` |
 | `make guard`, `cov`, `smoke` | the scripts in `scripts/`, which need a POSIX shell such as Git Bash |
 | `make bench` | a Release build, then `sh experiments/run.sh results/<run-id> Release` |
+| `make bench-whodunit` | a Release build, then `sh experiments/whodunit.sh results/<run-id> Release` |
 | `make report` | `dotnet analysis/Cutline.Analysis/bin/Debug/net10.0/Cutline.Analysis.dll results/<run-id>` |
 
 ## Out of scope for M1

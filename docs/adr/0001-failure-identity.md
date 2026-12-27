@@ -1,6 +1,6 @@
 # ADR-0001: A failure is identified by test and assertion, not by exit status
 
-- Status: accepted for M3; the normalization rules are finalized with that milestone
+- Status: accepted; normalization rules final with M3 (2026-12-27)
 - Date: 2026-12-26
 
 ## Context
@@ -11,11 +11,21 @@
 
 A trial has one of three verdicts:
 
-- **PASS**: the target test ran and passed.
+- **PASS**: the target test ran and passed. Another failing test does not change that; it is reported next to the verdict.
 - **SAME_FAILURE**: the target test ran and failed, and both the fully qualified test ID and the normalized assertion signature match the manifest.
 - **UNRESOLVED**: anything else, including restore or build errors, timeout, a missing test, a different failure and conflicting repeats.
 
-The signature is built from the exception type and the expected and actual values. Stack traces, absolute paths, line numbers and durations are excluded because they vary between copies of the same tree.
+The signature has three parts: the assertion, the expected value and the actual value. Stack traces, absolute paths, line numbers and durations are excluded because they vary between copies of the same tree.
+
+### Normalization rules
+
+1. The source is the failure message of the one TRX result whose name equals the target test ID.
+2. Line endings become line feeds, and white space at the end of each line and of the message is removed.
+3. The message must consist of exactly these three lines, as xUnit v3 writes them for scalar values: `Assert.Equal() Failure: Values differ`, `Expected: <value>`, `Actual:   <value>`.
+4. The signature is `Assert.Equal` and the two values as text. Values are compared character by character: `5.0` and `5.00` differ.
+5. Everything else is an unrecognized failure and UNRESOLVED: exceptions, collection and string differences, user messages, several failures in one message, and values that xUnit shortened with `···`.
+
+xUnit does not write the exception type of its own assertions into TRX, so the assertion name takes the place of the exception type in the first version of this record. Other exceptions do start with their type, which rule 3 rejects.
 
 UNRESOLVED never counts as PASS or as SAME_FAILURE. An unresolved smaller candidate blocks a global minimum claim, and an unresolved deciding neighbour makes the result INCONCLUSIVE.
 
