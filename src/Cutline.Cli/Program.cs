@@ -1,3 +1,4 @@
+using System.Text;
 using Cutline.Cli;
 using Cutline.Core.Application;
 using Cutline.Core.Domain;
@@ -18,7 +19,17 @@ Console.CancelKeyPress += (_, signal) =>
 try
 {
     (string output, int exitCode) = await RunAsync(CommandLine.Parse(args), cancellation.Token).ConfigureAwait(false);
-    Console.Out.Write(output);
+    if (Console.IsOutputRedirected)
+    {
+        // Windows would encode for the console's code page, which breaks JSON and paths with non-ASCII characters.
+        using Stream redirected = Console.OpenStandardOutput();
+        redirected.Write(Encoding.UTF8.GetBytes(output));
+    }
+    else
+    {
+        Console.Out.Write(output);
+    }
+
     return exitCode;
 }
 catch (InvalidRequestException exception)
