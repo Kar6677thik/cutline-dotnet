@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <!-- Reference assemblies only: at run time Microsoft.Build.Locator loads the MSBuild of the user's SDK. -->
+    <PackageReference Include="Microsoft.Build" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Build.Framework" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Build.Locator" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Cutline.Experiments" />
+    <InternalsVisibleTo Include="Cutline.MSBuild.Tests" />
+    <ProjectReference Include="..\Cutline.Core\Cutline.Core.csproj" />
+  </ItemGroup>
+
+</Project>

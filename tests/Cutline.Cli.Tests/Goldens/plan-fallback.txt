@@ -1,0 +1,27 @@
+solution: Storefront.slnx
+base: <base>
+changed inputs: 4
+mode: full-fallback
+
+Fallback reasons: the graph cannot support a ranking
+  - shared-build-setting-changed: Directory.Build.props: a shared build setting can affect any project
+  - lockfile-changed: src/Api/packages.lock.json: resolved package versions changed
+
+Full plan, unranked: 3 declared test project(s), none skipped, no tests were run
+  1. tests/Api.Tests/Api.Tests.csproj [transitive]
+    path: Api.Tests -> Api -> Catalog
+    changed: src/Catalog/PriceList.cs (deleted)
+  2. tests/Catalog.Tests/Catalog.Tests.csproj [direct]
+    path: Catalog.Tests -> Catalog
+    changed: src/Catalog/PriceList.cs (deleted)
+  3. tests/Identity.Tests/Identity.Tests.csproj [unknown]
+    no reference path found, and some inputs or graph facts are unknown
+
+Outside xUnit scope: standalone programs that dotnet test does not run
+  - tests/Storefront.Integration/Storefront.Integration.csproj [transitive]
+    path: Storefront.Integration -> Api -> Catalog
+    changed: src/Catalog/PriceList.cs (deleted)
+    command: dotnet run --project tests/Storefront.Integration/Storefront.Integration.csproj
+
+Unknown inputs: no evaluated project claims these files
+  - docs/notes.md (untracked)

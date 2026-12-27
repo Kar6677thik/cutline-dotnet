@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>cutline</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Cutline.Cli.Tests" />
+    <ProjectReference Include="..\Cutline.Core\Cutline.Core.csproj" />
+    <ProjectReference Include="..\Cutline.MSBuild\Cutline.MSBuild.csproj" />
+  </ItemGroup>
+
+</Project>
