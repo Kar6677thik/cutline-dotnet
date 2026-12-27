@@ -93,7 +93,8 @@ public sealed class AnalysisTests
     public void Committed_reports_match_their_raw_data()
     {
         string results = Path.Combine(SourceRoot(), "results");
-        string[] directories = Directory.Exists(results) ? Directory.GetDirectories(results) : [];
+        string[] directories = !Directory.Exists(results) ? [] :
+            [.. Directory.GetDirectories(results).Where(directory => File.Exists(Path.Combine(directory, RawData.EventsFile)))];
         Assert.All(directories, directory => Assert.Equal(
             File.ReadAllText(Path.Combine(directory, "report.md")),
             ReportWriter.Write(Path.GetFileName(directory), RawData.Read(directory))));

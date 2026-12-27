@@ -16,8 +16,10 @@ internal sealed class RepositoryPaths(string root)
             && !relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal);
     }
 
-    /// <summary>Shortens tool messages so they do not repeat machine-specific paths.</summary>
-    public string Redact(string message) => message
-        .Replace(Root + Path.DirectorySeparatorChar, string.Empty, StringComparison.OrdinalIgnoreCase)
-        .ReplaceLineEndings(" ");
+    /// <summary>Removes the machine-specific root from the paths in a message.</summary>
+    public string Shorten(string message) =>
+        message.Replace(Root + Path.DirectorySeparatorChar, string.Empty, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Puts a tool message on one line, without the machine-specific root.</summary>
+    public string Redact(string message) => Shorten(message).ReplaceLineEndings(" ");
 }

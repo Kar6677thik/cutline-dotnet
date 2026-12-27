@@ -35,7 +35,7 @@ public sealed class RunEvaluator(StringComparer pathComparer)
             string? assembly = file.Tests.Select(test => test.Assembly).FirstOrDefault(path => path is not null);
             string? project = assembly is null ? null : attribution.Find(assembly);
             string subject = project ?? assembly ?? file.Name;
-            issues.AddRange(UnexplainedErrors(file).Select(error => new RunIssue(RunIssueCode.RunnerReportedError, subject, error)));
+            issues.AddRange(file.UnexplainedErrors.Select(error => new RunIssue(RunIssueCode.RunnerReportedError, subject, error)));
             if (project is null)
             {
                 issues.Add(new RunIssue(
@@ -123,10 +123,6 @@ public sealed class RunEvaluator(StringComparer pathComparer)
 
         return RunOutcome.RunnerError;
     }
-
-    // Test adapters also log every failed test as a run-level error. Those are explained by the result itself.
-    private static IEnumerable<string> UnexplainedErrors(ResultFile file) => file.Errors.Where(error => !file.Tests.Any(
-        test => test.Outcome == TestOutcome.Failed && error.Contains(test.Name, StringComparison.Ordinal)));
 
     private static SuiteRun CreateSuite(
         ResultFile file,

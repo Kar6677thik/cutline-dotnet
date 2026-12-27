@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Cutline.Trials.Tests" />
+    <ProjectReference Include="..\Cutline.Core\Cutline.Core.csproj" />
+    <!-- For running child processes and reading TRX files; no MSBuild evaluation happens here. -->
+    <ProjectReference Include="..\Cutline.MSBuild\Cutline.MSBuild.csproj" />
+  </ItemGroup>
+
+</Project>

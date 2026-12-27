@@ -4,9 +4,9 @@ Ask why a test project is in the plan, before you run it.
 
 After a change, a .NET developer usually has two options: run everything, or guess. Tools that skip "unaffected" suites guess for you, and a static graph cannot prove that a suite is unaffected ([ADR-0002](docs/adr/0002-conservative-planning-evidence.md)). Cutline takes the middle road. It lists **every** test project, puts the ones with evidence first, shows that evidence, and says plainly what it does not know.
 
-Status: early development. `plan`, `why` and `run` work. `whodunit` is specified but not built; see the [roadmap](docs/roadmap.md).
+Status: early development. `plan`, `why`, `run` and `whodunit` work; packaging is open, see the [roadmap](docs/roadmap.md).
 
-> Cutline evaluates your solution with MSBuild and, with `run`, executes its tests. Both run code from it. Use it on solutions you trust.
+> Cutline evaluates your solution with MSBuild and, with `run` and `whodunit`, builds it and executes its tests. All of that runs code. Use it on solutions you trust.
 
 ## Example
 
@@ -45,6 +45,33 @@ Issues: what weakens this evidence
 ```
 
 `run` never skips, filters or reorders a test. The output of `dotnet test` goes to stderr, the report to stdout, and result files to a per-user cache outside the target. Options, outcomes and exit codes are in [docs/design.md](docs/design.md#the-command).
+
+### Which edits broke it together?
+
+`cutline whodunit` solves a small, closed mystery. The bundled exercise has six edits to a checkout. A $100 cart with a $10 coupon used to ship free; with all six edits it pays $5. No single edit does that.
+
+```sh
+cutline whodunit --fixture fixtures/checkout --guess free-shipping-threshold --json
+```
+
+It builds and tests all 64 combinations on temporary copies, runs the deciding ones twice more, and then answers. This is part of the report of a recorded run, in which the guess was wrong on purpose:
+
+```json
+"conclusion": "global-minimum",
+"guess": { "groups": ["free-shipping-threshold"], "correct": false },
+"minimalSets": [
+  {
+    "groups": ["eligibility-basis", "free-shipping-threshold"],
+    "confirmed": true,
+    "unresolvedNeighbours": []
+  }
+],
+"combinations": { "possible": 64, "evaluated": 64, "pass": 48, "sameFailure": 16, "unresolved": 0 },
+"trials": 71,
+"originalUnchanged": true
+```
+
+A build error, a timeout or a different failure of the target test is `unresolved` and never blamed on an edit. An unresolved smaller combination blocks the claim `global-minimum`. Without `--guess`, a terminal user is asked for one before the search starts. The answer covers these edits, this test and this SDK. It proves no cause outside the exercise. Verdicts, conclusions and the exercise format are in [docs/design.md](docs/design.md#m3-whodunit).
 
 ## How it works
 
@@ -91,11 +118,21 @@ Would another project order give an earlier signal than plain `dotnet test`? On 
 
 Full tables: [report](results/m2-storefront-20261226/report.md), [conditions](results/m2-storefront-20261226/manifest.json), [raw events](results/m2-storefront-20261226/events.jsonl). To repeat it, see [experiments](experiments/README.md).
 
+How long does `whodunit` take, and is its answer stable? On the checkout exercise three searches gave the same answer: the free-shipping threshold and its eligibility basis, together. Each search ran 71 trials for 64 combinations, and none was unresolved.
+
+| Measure | Median [minimum, maximum], seconds |
+|---|---:|
+| One search (3 repetitions) | 766.7 [731.7, 1331.7] |
+| One trial, build and test (213 trials) | 11.3 [4.7, 51.1] |
+
+The machine was shared, and the third search took almost twice as long as the first. The two interacting edits were written for this exercise, so this shows that the search works, not how often such pairs occur. Data: [conditions](results/m3-checkout-20261227/manifest.json), [raw reports](results/m3-checkout-20261227/searches.jsonl).
+
 ## Design decisions
 
 - [ADR-0001](docs/adr/0001-failure-identity.md): a failure is identified by test and assertion, not by exit status
 - [ADR-0002](docs/adr/0002-conservative-planning-evidence.md): the plan orders and explains; it never excludes
 - [ADR-0003](docs/adr/0003-run-evidence.md): a run is judged from result files, and doubt stays visible
+- [ADR-0004](docs/adr/0004-exhaustive-search-claims.md): whodunit tries every combination and grades its claim
 
 ## Limitations
 
@@ -106,6 +143,15 @@ Full tables: [report](results/m2-storefront-20261226/report.md), [conditions](re
 - `run` needs the classic `dotnet test` with TRX. Microsoft.Testing.Platform runners are reported as runner errors.
 - In `run`, a project with several target frameworks counts as reported when one of them reports.
 - The benchmark fixture has three projects and four tests. Its numbers do not carry over to larger solutions.
+- `whodunit` solves exercises in the format of the bundled one, with at most six edits. It does not read edits from git, and it says nothing about causes outside the exercise.
+- `whodunit` compares only scalar `Assert.Equal` failures of xUnit v3. Every other failure is unresolved.
+- Combinations away from the answer run once, so a flaky pass there can go unnoticed.
+- Ctrl+C in `whodunit` is tested on Linux only.
+- `whodunit` deletes its trial copies, but the .NET tools it starts leave small empty folders in the temp folder: about 140 per search of the bundled exercise on Linux.
+
+## Licence
+
+[MIT](LICENSE).
 
 ## Background
 

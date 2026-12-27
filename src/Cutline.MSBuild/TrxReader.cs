@@ -66,7 +66,8 @@ internal sealed class TrxReader(string targetRoot)
                     Outcome(Text(result, "outcome")),
                     assemblies.GetValueOrDefault(Text(result, "testId")),
                     TimeSpan.TryParse(Text(result, "duration"), CultureInfo.InvariantCulture, out TimeSpan duration) ? duration : null,
-                    Interval(result, "startTime", "endTime"))),
+                    Interval(result, "startTime", "endTime"),
+                    FailureMessage(ns, result))),
             ],
             [
                 .. run.Elements(ns + "ResultSummary").Elements(ns + "RunInfos").Elements(ns + "RunInfo")
@@ -74,6 +75,11 @@ internal sealed class TrxReader(string targetRoot)
                     .Select(info => _paths.Redact((info.Element(ns + "Text")?.Value ?? string.Empty).Trim())),
             ]);
     }
+
+    private string? FailureMessage(XNamespace ns, XElement result) =>
+        result.Element(ns + "Output")?.Element(ns + "ErrorInfo")?.Element(ns + "Message")?.Value is { } message
+            ? _paths.Shorten(message)
+            : null;
 
     private static TestOutcome Outcome(string value) => value switch
     {

@@ -1,0 +1,342 @@
+{
+  "schemaVersion": 1,
+  "exercise": "sample",
+  "sdk": "10.0.401",
+  "seed": 7,
+  "target": {
+    "test": "Shop.CartTests.Ships_free",
+    "signature": {
+      "assertion": "Assert.Equal",
+      "expected": "0.00",
+      "actual": "5.00"
+    }
+  },
+  "groups": [
+    {
+      "id": "basis",
+      "title": "Use the net amount",
+      "edits": [
+        {
+          "name": "basis edit",
+          "file": "A.cs"
+        }
+      ]
+    },
+    {
+      "id": "label",
+      "title": "Change the label",
+      "edits": [
+        {
+          "name": "label edit",
+          "file": "A.cs"
+        }
+      ]
+    },
+    {
+      "id": "limit",
+      "title": "Raise the limit",
+      "edits": [
+        {
+          "name": "limit edit",
+          "file": "A.cs"
+        }
+      ]
+    }
+  ],
+  "guess": {
+    "groups": [
+      "basis",
+      "limit"
+    ],
+    "correct": true
+  },
+  "conclusion": "global-minimum",
+  "minimalSets": [
+    {
+      "groups": [
+        "basis",
+        "limit"
+      ],
+      "confirmed": true,
+      "unresolvedNeighbours": []
+    }
+  ],
+  "unresolvedSmaller": [],
+  "unresolvedAlternatives": [],
+  "combinations": {
+    "possible": 8,
+    "evaluated": 8,
+    "pass": 6,
+    "sameFailure": 2,
+    "unresolved": 0
+  },
+  "verdicts": [
+    {
+      "groups": [],
+      "verdict": "pass",
+      "reason": null,
+      "detail": null,
+      "runs": 1
+    },
+    {
+      "groups": [
+        "basis"
+      ],
+      "verdict": "pass",
+      "reason": null,
+      "detail": null,
+      "runs": 3
+    },
+    {
+      "groups": [
+        "label"
+      ],
+      "verdict": "pass",
+      "reason": null,
+      "detail": null,
+      "runs": 1
+    },
+    {
+      "groups": [
+        "limit"
+      ],
+      "verdict": "pass",
+      "reason": null,
+      "detail": null,
+      "runs": 3
+    },
+    {
+      "groups": [
+        "basis",
+        "label"
+      ],
+      "verdict": "pass",
+      "reason": null,
+      "detail": null,
+      "runs": 1
+    },
+    {
+      "groups": [
+        "basis",
+        "limit"
+      ],
+      "verdict": "same-failure",
+      "reason": null,
+      "detail": null,
+      "runs": 3
+    },
+    {
+      "groups": [
+        "label",
+        "limit"
+      ],
+      "verdict": "pass",
+      "reason": null,
+      "detail": null,
+      "runs": 1
+    },
+    {
+      "groups": [
+        "basis",
+        "label",
+        "limit"
+      ],
+      "verdict": "same-failure",
+      "reason": null,
+      "detail": null,
+      "runs": 2
+    }
+  ],
+  "trials": [
+    {
+      "sequence": 1,
+      "groups": [],
+      "purpose": "precondition",
+      "verdict": "pass",
+      "reason": null,
+      "detail": null,
+      "otherFailures": 0,
+      "wallMs": 1500
+    },
+    {
+      "sequence": 2,
+      "groups": [
+        "basis",
+        "label",
+        "limit"
+      ],
+      "purpose": "precondition",
+      "verdict": "same-failure",
+      "reason": null,
+      "detail": null,
+      "otherFailures": 0,
+      "wallMs": 1500
+    },
+    {
+      "sequence": 3,
+      "groups": [
+        "basis",
+        "label",
+        "limit"
+      ],
+      "purpose": "precondition",
+      "verdict": "same-failure",
+      "reason": null,
+      "detail": null,
+      "otherFailures": 0,
+      "wallMs": 1500
+    },
+    {
+      "sequence": 4,
+      "groups": [
+        "label"
+      ],
+      "purpose": "search",
+      "verdict": "pass",
+      "reason": null,
+      "detail": null,
+      "otherFailures": 1,
+      "wallMs": 1500
+    },
+    {
+      "sequence": 5,
+      "groups": [
+        "limit"
+      ],
+      "purpose": "search",
+      "verdict": "pass",
+      "reason": null,
+      "detail": null,
+      "otherFailures": 0,
+      "wallMs": 1500
+    },
+    {
+      "sequence": 6,
+      "groups": [
+        "basis"
+      ],
+      "purpose": "search",
+      "verdict": "pass",
+      "reason": null,
+      "detail": null,
+      "otherFailures": 0,
+      "wallMs": 1500
+    },
+    {
+      "sequence": 7,
+      "groups": [
+        "basis",
+        "limit"
+      ],
+      "purpose": "search",
+      "verdict": "same-failure",
+      "reason": null,
+      "detail": null,
+      "otherFailures": 0,
+      "wallMs": 1500
+    },
+    {
+      "sequence": 8,
+      "groups": [
+        "basis",
+        "label"
+      ],
+      "purpose": "search",
+      "verdict": "pass",
+      "reason": null,
+      "detail": null,
+      "otherFailures": 1,
+      "wallMs": 1500
+    },
+    {
+      "sequence": 9,
+      "groups": [
+        "label",
+        "limit"
+      ],
+      "purpose": "search",
+      "verdict": "pass",
+      "reason": null,
+      "detail": null,
+      "otherFailures": 1,
+      "wallMs": 1500
+    },
+    {
+      "sequence": 10,
+      "groups": [
+        "basis",
+        "limit"
+      ],
+      "purpose": "recheck",
+      "verdict": "same-failure",
+      "reason": null,
+      "detail": null,
+      "otherFailures": 0,
+      "wallMs": 1500
+    },
+    {
+      "sequence": 11,
+      "groups": [
+        "basis",
+        "limit"
+      ],
+      "purpose": "recheck",
+      "verdict": "same-failure",
+      "reason": null,
+      "detail": null,
+      "otherFailures": 0,
+      "wallMs": 1500
+    },
+    {
+      "sequence": 12,
+      "groups": [
+        "limit"
+      ],
+      "purpose": "recheck",
+      "verdict": "pass",
+      "reason": null,
+      "detail": null,
+      "otherFailures": 0,
+      "wallMs": 1500
+    },
+    {
+      "sequence": 13,
+      "groups": [
+        "limit"
+      ],
+      "purpose": "recheck",
+      "verdict": "pass",
+      "reason": null,
+      "detail": null,
+      "otherFailures": 0,
+      "wallMs": 1500
+    },
+    {
+      "sequence": 14,
+      "groups": [
+        "basis"
+      ],
+      "purpose": "recheck",
+      "verdict": "pass",
+      "reason": null,
+      "detail": null,
+      "otherFailures": 0,
+      "wallMs": 1500
+    },
+    {
+      "sequence": 15,
+      "groups": [
+        "basis"
+      ],
+      "purpose": "recheck",
+      "verdict": "pass",
+      "reason": null,
+      "detail": null,
+      "otherFailures": 0,
+      "wallMs": 1500
+    }
+  ],
+  "originalUnchanged": true,
+  "startedAt": "2026-01-01T12:00:00+00:00",
+  "wallMs": 22500
+}

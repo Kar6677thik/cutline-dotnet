@@ -9,11 +9,13 @@
     <Project Path="src/Cutline.Cli/Cutline.Cli.csproj" />
     <Project Path="src/Cutline.Core/Cutline.Core.csproj" />
     <Project Path="src/Cutline.MSBuild/Cutline.MSBuild.csproj" />
+    <Project Path="src/Cutline.Trials/Cutline.Trials.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Cutline.Analysis.Tests/Cutline.Analysis.Tests.csproj" />
     <Project Path="tests/Cutline.Cli.Tests/Cutline.Cli.Tests.csproj" />
     <Project Path="tests/Cutline.Core.Tests/Cutline.Core.Tests.csproj" />
     <Project Path="tests/Cutline.MSBuild.Tests/Cutline.MSBuild.Tests.csproj" />
+    <Project Path="tests/Cutline.Trials.Tests/Cutline.Trials.Tests.csproj" />
   </Folder>
 </Solution>

@@ -51,6 +51,14 @@ public sealed class CommandLineTests : IDisposable
     [InlineData("run --solution {solution} -- --configuration Debug;VSTestTestCaseFilter=A")]
     [InlineData("run --solution {solution} -- -m:0")]
     [InlineData("run --solution {solution} -- Other.slnx")]
+    [InlineData("run --solution {solution} --fixture .")]
+    [InlineData("plan --solution {solution} --base HEAD --guess a")]
+    [InlineData("whodunit")]
+    [InlineData("whodunit extra --fixture .")]
+    [InlineData("whodunit --fixture . --solution {solution}")]
+    [InlineData("whodunit --fixture . --base HEAD")]
+    [InlineData("whodunit --fixture . --timeout-minutes 61")]
+    [InlineData("whodunit --fixture . -- --no-build")]
     public void Malformed_requests_are_rejected(string line)
     {
         string[] arguments = [.. line.Split(' ').Select(argument => argument == "{solution}" ? _solution : argument)];
@@ -77,6 +85,17 @@ public sealed class CommandLineTests : IDisposable
 
         Assert.Equal(forwarded, run.Arguments);
         Assert.Equal((TimeSpan.FromMinutes(5), OutputFormat.Json), (run.Timeout, run.Format));
+    }
+
+    [Fact]
+    public void Whodunit_takes_a_fixture_a_guess_and_a_trial_limit()
+    {
+        var full = Assert.IsType<WhodunitCommand>(CommandLine.Parse(["whodunit", "--guess", "a, b", "--fixture", "x", "--timeout-minutes", "9", "--json"]));
+        var bare = Assert.IsType<WhodunitCommand>(CommandLine.Parse(["whodunit", "--fixture", "x"]));
+
+        Assert.Equal(["a", "b"], full.Guess!);
+        Assert.Equal((Path.GetFullPath("x"), TimeSpan.FromMinutes(9), OutputFormat.Json), (full.Request.FixtureDirectory, full.Request.TrialLimit, full.Format));
+        Assert.Equal((null, TimeSpan.FromMinutes(5), OutputFormat.Default), (bare.Guess, bare.Request.TrialLimit, bare.Format));
     }
 
     [Theory]

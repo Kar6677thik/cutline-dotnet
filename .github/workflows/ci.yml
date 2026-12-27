@@ -15,7 +15,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 30
     defaults:
       run:
         shell: bash
@@ -28,7 +28,8 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          global-json-file: global.json
+          # Fixes the exact SDK version, which also satisfies the root file.
+          global-json-file: fixtures/checkout/global.json
       - run: sh scripts/check-attribution.sh
       - run: sh scripts/test-guards.sh
       - run: dotnet restore Cutline.slnx --locked-mode

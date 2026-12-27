@@ -12,6 +12,13 @@
           "Microsoft.Build.Locator": "[1.11.2, )"
         }
       },
+      "cutline.trials": {
+        "type": "Project",
+        "dependencies": {
+          "Cutline.Core": "[0.1.0, )",
+          "Cutline.MSBuild": "[0.1.0, )"
+        }
+      },
       "Microsoft.Build.Locator": {
         "type": "CentralTransitive",
         "requested": "[1.11.2, )",

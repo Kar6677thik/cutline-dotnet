@@ -13,7 +13,7 @@ internal sealed record CommandResult(int ExitStatus, string Output, DateTimeOffs
 /// <summary>Runs one command of the experiment under fixed conditions, in sequence.</summary>
 internal static class BenchTool
 {
-    private static readonly TimeSpan Limit = TimeSpan.FromMinutes(5);
+    private static readonly TimeSpan DefaultLimit = TimeSpan.FromMinutes(5);
 
     /// <summary>
     /// Build servers that survive a command would make the first run of a series slower than the rest, so they are off
@@ -33,7 +33,8 @@ internal static class BenchTool
         string directory,
         IReadOnlyList<string> command,
         IReadOnlyDictionary<string, string> environment,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        TimeSpan? limit = null)
     {
         var start = new ProcessStartInfo(command[0], command.Skip(1))
         {
@@ -51,7 +52,7 @@ internal static class BenchTool
         long started = Stopwatch.GetTimestamp();
         ChildProcessResult result = await ChildProcess.RunAsync(
             start,
-            Limit,
+            limit ?? DefaultLimit,
             async (reader, token) => output = await reader.ReadToEndAsync(token).ConfigureAwait(false),
             async (reader, token) => await reader.ReadToEndAsync(token).ConfigureAwait(false),
             cancellationToken).ConfigureAwait(false);
