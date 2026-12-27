@@ -1,0 +1,3 @@
+#!/bin/sh
+# Deliberately light: text checks only. Builds and tests belong to `make check`.
+exec sh scripts/check-attribution.sh

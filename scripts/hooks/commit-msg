@@ -1,0 +1,12 @@
+#!/bin/sh
+# Reject commit messages that carry attribution trailers or tool credits (AGENTS.md section 1).
+patterns="$(dirname "$0")/attribution-patterns"
+if [ ! -s "$patterns" ]; then
+  echo "commit-msg: $patterns is missing or empty; refusing to commit unchecked." >&2
+  exit 1
+fi
+if grep -Eiq -f "$patterns" "$1"; then
+  echo "commit-msg: forbidden attribution or tool mention; see AGENTS.md section 1." >&2
+  exit 1
+fi
+exit 0
