@@ -1,0 +1,12 @@
+solution: Storefront.slnx
+base: <base>
+changed inputs: 2
+mode: evidence
+
+project: tests/Api.Tests/Api.Tests.csproj
+place: 3 of 3
+relation: transitive
+path: Api.Tests -> Api -> Catalog
+changed: src/Catalog/PriceList.cs (modified)
+distance: 2 project reference(s)
+tie-break: 2 equally short paths; took the first project path in ordinal order at each step

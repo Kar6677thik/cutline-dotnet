@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\analysis\Cutline.Analysis\Cutline.Analysis.csproj" />
+    <ProjectReference Include="..\..\src\Cutline.MSBuild\Cutline.MSBuild.csproj" />
+  </ItemGroup>
+
+</Project>

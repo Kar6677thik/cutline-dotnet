@@ -1,0 +1,42 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_NOLOGO: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - run: sh scripts/check-attribution.sh
+      - run: sh scripts/test-guards.sh
+      - run: dotnet restore Cutline.slnx --locked-mode
+      - run: dotnet format Cutline.slnx --verify-no-changes --no-restore
+      - run: dotnet build Cutline.slnx --no-restore
+      - run: dotnet test Cutline.slnx --no-build
+      - run: >-
+          dotnet test tests/Cutline.Core.Tests --no-build
+          --collect "Code Coverage;Format=cobertura" --results-directory artifacts/coverage
+      - run: find artifacts/coverage -name '*.cobertura.xml' -exec sh scripts/coverage-gate.sh 85 {} +
+      - run: sh scripts/smoke.sh src/Cutline.Cli/bin/Debug/net10.0/cutline.dll

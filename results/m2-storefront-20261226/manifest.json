@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 1,
+  "runId": "m2-storefront-20261226",
+  "command": "make bench REPETITIONS=3 SEED=20261226",
+  "commit": "uncommitted",
+  "tree": {
+    "sha256": "dfd740a5fb1c79fa271821f4083ac07410688d227fd5b82199e2b782d1c34d98",
+    "method": "SHA-256 over '<sha256>  <path>' lines of all files below the inputs, in ordinal path order, without bin, obj and Markdown files",
+    "inputs": [
+      "Directory.Build.props",
+      "Directory.Packages.props",
+      "analysis",
+      "experiments",
+      "fixtures",
+      "global.json",
+      "nuget.config",
+      "src"
+    ]
+  },
+  "startedAt": "2026-12-26T15:16:08.1206094+00:00",
+  "finishedAt": "2026-12-26T15:45:09.552581+00:00",
+  "hardware": {
+    "cpu": "AMD EPYC",
+    "logicalCores": 4,
+    "memoryGiB": 7.8,
+    "shared": "virtual machine shared with other tenants"
+  },
+  "versions": {
+    "operatingSystem": "Debian GNU/Linux 13 (trixie)",
+    "architecture": "X64",
+    "runtime": ".NET 10.0.12",
+    "sdk": "10.0.401",
+    "cutline": "0.1.0",
+    "fixturePackages": {
+      "Microsoft.NET.Test.Sdk": "18.13.0",
+      "xunit.runner.visualstudio": "4.0.2",
+      "xunit.v3.mtp-off": "4.0.4"
+    }
+  },
+  "seeds": {
+    "base": 20261226,
+    "perRepetition": "base + repetition number; orders edits, worker budgets and the plain/cutline pair"
+  },
+  "workload": {
+    "fixture": "fixtures/storefront",
+    "repetitions": 3,
+    "workerBudgets": [
+      1,
+      2,
+      3
+    ],
+    "scenarios": [
+      {
+        "name": "passing",
+        "file": "src/Catalog/PriceList.cs",
+        "oldText": "namespace Catalog;",
+        "newText": "// A harmless edit.\nnamespace Catalog;",
+        "expectedExitStatus": 0,
+        "effect": "none"
+      },
+      {
+        "name": "catalog-price",
+        "file": "src/Catalog/PriceList.cs",
+        "oldText": "12.50m",
+        "newText": "12.75m",
+        "expectedExitStatus": 1,
+        "effect": "Catalog.Tests and Api.Tests"
+      },
+      {
+        "name": "identity-rule",
+        "file": "src/Identity/AccessPolicy.cs",
+        "oldText": "!string.IsNullOrWhiteSpace(userName)",
+        "newText": "userName is not null",
+        "expectedExitStatus": 1,
+        "effect": "Identity.Tests"
+      },
+      {
+        "name": "api-quantity",
+        "file": "src/Api/QuoteHandler.cs",
+        "oldText": "* quantity",
+        "newText": "+ quantity",
+        "expectedExitStatus": 1,
+        "effect": "Api.Tests"
+      }
+    ],
+    "baseline": "plain 'dotnet test --no-build' with the same -m value",
+    "environment": {
+      "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+      "DOTNET_CLI_USE_MSBUILD_SERVER": "0",
+      "DOTNET_NOLOGO": "1",
+      "MSBUILDDISABLENODEREUSE": "1",
+      "NuGetAudit": "false",
+      "UseSharedCompilation": "false"
+    }
+  },
+  "rawEvents": {
+    "file": "events.jsonl",
+    "count": 108,
+    "sha256": "d4f20191aa53a51d55a0490c319ed7d4475e90533ab110c0b5584b7cf1640b03"
+  },
+  "errors": [],
+  "exclusions": [
+    {
+      "repetition": 1,
+      "sequence": 1,
+      "reason": "warm-up: builds the copy or creates history"
+    },
+    {
+      "repetition": 1,
+      "sequence": 2,
+      "reason": "warm-up: builds the copy or creates history"
+    },
+    {
+      "repetition": 1,
+      "sequence": 3,
+      "reason": "warm-up: builds the copy or creates history"
+    },
+    {
+      "repetition": 1,
+      "sequence": 4,
+      "reason": "warm-up: builds the copy or creates history"
+    },
+    {
+      "repetition": 2,
+      "sequence": 1,
+      "reason": "warm-up: builds the copy or creates history"
+    },
+    {
+      "repetition": 2,
+      "sequence": 2,
+      "reason": "warm-up: builds the copy or creates history"
+    },
+    {
+      "repetition": 2,
+      "sequence": 3,
+      "reason": "warm-up: builds the copy or creates history"
+    },
+    {
+      "repetition": 2,
+      "sequence": 4,
+      "reason": "warm-up: builds the copy or creates history"
+    },
+    {
+      "repetition": 3,
+      "sequence": 1,
+      "reason": "warm-up: builds the copy or creates history"
+    },
+    {
+      "repetition": 3,
+      "sequence": 2,
+      "reason": "warm-up: builds the copy or creates history"
+    },
+    {
+      "repetition": 3,
+      "sequence": 3,
+      "reason": "warm-up: builds the copy or creates history"
+    },
+    {
+      "repetition": 3,
+      "sequence": 4,
+      "reason": "warm-up: builds the copy or creates history"
+    }
+  ],
+  "limitations": [
+    "The fixture has three test projects with four tests. Process start and discovery dominate every suite, so the results do not carry over to larger solutions.",
+    "The machine is virtual and shared with other tenants. Their load is visible in loadAverage and is part of the spread.",
+    "Build servers are off for every command, which makes each command slower than on a developer machine.",
+    "Suite and test timestamps come from TRX files and are written by the test platform; a suite interval includes test-host start and discovery.",
+    "Replays keep the measured duration of a suite whatever runs beside it. They are not live measurements of an order.",
+    "Four edits were chosen by hand, one passing and one failure per production project. Results pooled over them depend on that choice.",
+    "The history a policy sees is this experiment's own sequence of edits, not the history of a real project."
+  ]
+}

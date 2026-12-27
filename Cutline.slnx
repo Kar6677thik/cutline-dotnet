@@ -1,0 +1,19 @@
+<Solution>
+  <Folder Name="/analysis/">
+    <Project Path="analysis/Cutline.Analysis/Cutline.Analysis.csproj" />
+  </Folder>
+  <Folder Name="/experiments/">
+    <Project Path="experiments/Cutline.Experiments/Cutline.Experiments.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Cutline.Cli/Cutline.Cli.csproj" />
+    <Project Path="src/Cutline.Core/Cutline.Core.csproj" />
+    <Project Path="src/Cutline.MSBuild/Cutline.MSBuild.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Cutline.Analysis.Tests/Cutline.Analysis.Tests.csproj" />
+    <Project Path="tests/Cutline.Cli.Tests/Cutline.Cli.Tests.csproj" />
+    <Project Path="tests/Cutline.Core.Tests/Cutline.Core.Tests.csproj" />
+    <Project Path="tests/Cutline.MSBuild.Tests/Cutline.MSBuild.Tests.csproj" />
+  </Folder>
+</Solution>

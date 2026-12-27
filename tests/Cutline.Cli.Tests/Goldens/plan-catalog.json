@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "solution": "Storefront.slnx",
+  "baseCommit": "<base>",
+  "mode": "evidence",
+  "testsRun": false,
+  "fallbackReasons": [],
+  "changedInputs": [
+    {
+      "path": "src/Catalog/PriceList.cs",
+      "change": "modified",
+      "mapping": "project",
+      "projects": [
+        "src/Catalog/Catalog.csproj"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "order": 1,
+      "project": "tests/Catalog.Tests/Catalog.Tests.csproj",
+      "relation": "direct",
+      "evidence": {
+        "distance": 1,
+        "path": [
+          "tests/Catalog.Tests/Catalog.Tests.csproj",
+          "src/Catalog/Catalog.csproj"
+        ],
+        "equallyShortPaths": 1,
+        "changedInputs": [
+          "src/Catalog/PriceList.cs"
+        ]
+      }
+    },
+    {
+      "order": 2,
+      "project": "tests/Api.Tests/Api.Tests.csproj",
+      "relation": "transitive",
+      "evidence": {
+        "distance": 2,
+        "path": [
+          "tests/Api.Tests/Api.Tests.csproj",
+          "src/Api/Api.csproj",
+          "src/Catalog/Catalog.csproj"
+        ],
+        "equallyShortPaths": 1,
+        "changedInputs": [
+          "src/Catalog/PriceList.cs"
+        ]
+      }
+    },
+    {
+      "order": 3,
+      "project": "tests/Identity.Tests/Identity.Tests.csproj",
+      "relation": "no-known-path",
+      "evidence": null
+    }
+  ],
+  "outsideTestScope": [
+    {
+      "project": "tests/Storefront.Integration/Storefront.Integration.csproj",
+      "relation": "transitive",
+      "evidence": {
+        "distance": 2,
+        "path": [
+          "tests/Storefront.Integration/Storefront.Integration.csproj",
+          "src/Api/Api.csproj",
+          "src/Catalog/Catalog.csproj"
+        ],
+        "equallyShortPaths": 1,
+        "changedInputs": [
+          "src/Catalog/PriceList.cs"
+        ]
+      },
+      "command": [
+        "dotnet",
+        "run",
+        "--project",
+        "tests/Storefront.Integration/Storefront.Integration.csproj"
+      ]
+    }
+  ],
+  "unknownInputs": [],
+  "unknownProjects": []
+}

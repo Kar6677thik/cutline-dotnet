@@ -1,0 +1,19 @@
+run: 20260101T120000000Z-abcdef
+command: dotnet test "My App.slnx"
+exit status: 1, forwarded unchanged
+outcome: test-failure-and-runner-error
+tests: 1 passed, 1 failed, 1 skipped, 1 unknown
+declared test projects: 2 of 3 reported, completeness incomplete
+wall time: 9.50 s, plus 1.25 s for diagnostics
+history: 2 earlier run(s), last outcome test-failure; 1 interrupted or unreadable record(s) ignored
+
+Failed tests
+  - tests/Catalog.Tests/Catalog.Tests.csproj: CatalogTests.One(name: "Zoë")
+
+Issues: what weakens this evidence
+  - missing-results: tests/Identity.Tests/Identity.Tests.csproj: no test result
+  - timing-unavailable: tests/Catalog.Tests/Catalog.Tests.csproj: the result file has no usable run identity
+
+Test projects by path; this is not the order they ran in
+  - tests/Api.Tests/Api.Tests.csproj: 1 passed, 0 failed, 0 skipped, 3.25 s
+  - tests/Catalog.Tests/Catalog.Tests.csproj: 0 passed, 1 failed, 1 skipped, 1 unknown, unknown time

@@ -1,0 +1,80 @@
+using Cutline.Cli;
+using Cutline.Core.Application;
+using Cutline.Core.Domain;
+using Cutline.MSBuild;
+
+const int Success = 0;
+const int InvalidRequest = 2;
+const int EnvironmentFailure = 3;
+const int Cancelled = 130;
+
+using var cancellation = new CancellationTokenSource();
+Console.CancelKeyPress += (_, signal) =>
+{
+    signal.Cancel = true;
+    cancellation.Cancel();
+};
+
+try
+{
+    (string output, int exitCode) = await RunAsync(CommandLine.Parse(args), cancellation.Token).ConfigureAwait(false);
+    Console.Out.Write(output);
+    return exitCode;
+}
+catch (InvalidRequestException exception)
+{
+    Console.Error.WriteLine($"cutline: {exception.Message}");
+    Console.Error.WriteLine("Run 'cutline --help' for usage.");
+    return InvalidRequest;
+}
+catch (EnvironmentFailureException exception)
+{
+    Console.Error.WriteLine($"cutline: {exception.Message}");
+    return EnvironmentFailure;
+}
+catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+{
+    Console.Error.WriteLine("cutline: cancelled.");
+    return Cancelled;
+}
+
+static async Task<(string Output, int ExitCode)> RunAsync(Command command, CancellationToken cancellationToken)
+{
+    // Windows treats two spellings of a path as one file; Linux does not.
+    StringComparer paths = OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+    var workspaces = new MsBuildWorkspaceReader(paths);
+    var planTests = new PlanTests(new GitChangeSource(), workspaces, new TestPlanner(paths));
+
+    switch (command)
+    {
+        case PlanCommand plan:
+            TestPlan result = await planTests.ExecuteAsync(plan.Request, cancellationToken).ConfigureAwait(false);
+            return (
+                plan.Format == OutputFormat.Json ? JsonPlanFormatter.Format(result) : Text(plan.Format).FormatPlan(result),
+                Success);
+        case WhyCommand why:
+            ProjectExplanation explanation = await new ExplainProject(planTests, paths)
+                .ExecuteAsync(why.Request, why.Project, cancellationToken)
+                .ConfigureAwait(false);
+            return (new TextFormatter(useColor: false).FormatExplanation(explanation), Success);
+        case RunCommand run:
+            string target = TargetFolder.Find(run.SolutionPath);
+            RecordedRun recorded = await new RunTests(
+                    new DotnetTestRunner(Console.Error.WriteLine),
+                    workspaces,
+                    new FileRunStore(FileRunStore.DefaultCacheRoot(), target),
+                    new RunEvaluator(paths),
+                    TimeProvider.System)
+                .ExecuteAsync(new RunRequest(run.SolutionPath, target, run.Arguments, run.Timeout), cancellationToken)
+                .ConfigureAwait(false);
+            return (
+                run.Format == OutputFormat.Json ? JsonRunFormatter.Format(recorded) : Text(run.Format).FormatRun(recorded),
+                recorded.Report.ExitStatus);
+        default:
+            return (CommandLine.Usage, Success);
+    }
+}
+
+static TextFormatter Text(OutputFormat format) => new(useColor: format == OutputFormat.Default
+    && !Console.IsOutputRedirected
+    && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("NO_COLOR")));

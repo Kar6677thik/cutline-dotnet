@@ -1,0 +1,23 @@
+{
+  "version": 2,
+  "dependencies": {
+    "net10.0": {
+      "cutline.core": {
+        "type": "Project"
+      },
+      "cutline.msbuild": {
+        "type": "Project",
+        "dependencies": {
+          "Cutline.Core": "[0.1.0, )",
+          "Microsoft.Build.Locator": "[1.11.2, )"
+        }
+      },
+      "Microsoft.Build.Locator": {
+        "type": "CentralTransitive",
+        "requested": "[1.11.2, )",
+        "resolved": "1.11.2",
+        "contentHash": "tY+/S54G29CGsbL3slVu4vqtpciwVnb3fKOmrhgzEQmu/VziFaWmD/E1e/2KH7cDucuycGSkWsSXndBs5Uawow=="
+      }
+    }
+  }
+}

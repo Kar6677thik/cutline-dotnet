@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "runId": "20260101T120000000Z-abcdef",
+  "command": [
+    "dotnet",
+    "test",
+    "My App.slnx"
+  ],
+  "exitStatus": 1,
+  "outcome": "test-failure-and-runner-error",
+  "startedAt": "2026-01-01T12:00:00+00:00",
+  "finishedAt": "2026-01-01T12:00:09.5+00:00",
+  "completeness": "incomplete",
+  "declaredProjects": 3,
+  "reportedProjects": 2,
+  "tests": {
+    "passed": 1,
+    "failed": 1,
+    "skipped": 1,
+    "unknown": 1
+  },
+  "suites": [
+    {
+      "project": "tests/Api.Tests/Api.Tests.csproj",
+      "runId": "11111111-1111-1111-1111-111111111111",
+      "timing": {
+        "startedAt": "2026-01-01T12:00:01+00:00",
+        "finishedAt": "2026-01-01T12:00:04.25+00:00"
+      },
+      "tests": [
+        {
+          "id": "1",
+          "name": "ApiTests.One",
+          "outcome": "passed",
+          "durationMs": 12,
+          "timing": {
+            "startedAt": "2026-01-01T12:00:03+00:00",
+            "finishedAt": "2026-01-01T12:00:03.5+00:00"
+          }
+        }
+      ]
+    },
+    {
+      "project": "tests/Catalog.Tests/Catalog.Tests.csproj",
+      "runId": null,
+      "timing": null,
+      "tests": [
+        {
+          "id": "2",
+          "name": "CatalogTests.One(name: \"Zoë\")",
+          "outcome": "failed",
+          "durationMs": null,
+          "timing": null
+        },
+        {
+          "id": "3",
+          "name": "CatalogTests.Three",
+          "outcome": "unknown",
+          "durationMs": null,
+          "timing": null
+        },
+        {
+          "id": "4",
+          "name": "CatalogTests.Two",
+          "outcome": "skipped",
+          "durationMs": null,
+          "timing": null
+        }
+      ]
+    }
+  ],
+  "issues": [
+    {
+      "code": "missing-results",
+      "subject": "tests/Identity.Tests/Identity.Tests.csproj",
+      "detail": "no test result"
+    },
+    {
+      "code": "timing-unavailable",
+      "subject": "tests/Catalog.Tests/Catalog.Tests.csproj",
+      "detail": "the result file has no usable run identity"
+    }
+  ],
+  "history": {
+    "earlierRuns": 2,
+    "lastOutcome": "test-failure",
+    "ignoredRecords": 1
+  },
+  "diagnosticMs": 1250,
+  "resultsDirectory": "/cache/results"
+}

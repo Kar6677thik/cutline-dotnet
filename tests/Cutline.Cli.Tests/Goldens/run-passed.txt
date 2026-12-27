@@ -1,0 +1,11 @@
+run: 20260101T120000000Z-abcdef
+command: dotnet test Storefront.slnx --logger trx --results-directory /cache/results
+exit status: 0, forwarded unchanged
+outcome: passed
+tests: 1 passed, 0 failed, 0 skipped
+declared test projects: 1 of 1 reported, completeness complete
+wall time: 9.50 s, plus 1.25 s for diagnostics
+history: none yet, so earlier outcomes and durations are unknown
+
+Test projects by path; this is not the order they ran in
+  - tests/Api.Tests/Api.Tests.csproj: 1 passed, 0 failed, 0 skipped, 3.25 s
