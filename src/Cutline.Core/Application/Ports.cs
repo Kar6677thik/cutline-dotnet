@@ -38,3 +38,26 @@ public interface IRunStore
 
     void Save(RunLocation location, RunReport report);
 }
+
+/// <summary>Reads exercises. It never writes to them.</summary>
+public interface IExerciseSource
+{
+    /// <exception cref="InvalidRequestException">The folder does not hold a valid exercise.</exception>
+    Exercise Read(string fixtureDirectory);
+
+    /// <summary>Changes when any file or folder below the fixture changes in name, content or write time.</summary>
+    string Fingerprint(string fixtureDirectory);
+}
+
+/// <summary>Lets the user commit to an answer before the search reveals one.</summary>
+public interface IGuessSource
+{
+    /// <returns>The guess, or null when the user made none.</returns>
+    Task<EditSet?> AskAsync(Exercise exercise, CancellationToken cancellationToken);
+}
+
+/// <summary>Runs the tests of one combination in a fresh copy and removes the copy again.</summary>
+public interface ITrialRunner
+{
+    Task<TrialEvidence> RunAsync(Exercise exercise, EditSet edits, TimeSpan limit, CancellationToken cancellationToken);
+}

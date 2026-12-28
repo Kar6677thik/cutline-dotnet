@@ -44,6 +44,21 @@ public sealed class TrxReaderTests : IDisposable
         Assert.Equal("A.Two(x: \"1\")", file.Tests[1].Name);
         Assert.Equal((null, null, null), (file.Tests[1].Assembly, file.Tests[1].Duration, file.Tests[1].Interval));
         Assert.Equal(["A.One [FAIL]"], file.Errors);
+        Assert.Equal((null, null), (file.Tests[0].FailureMessage, file.Tests[1].FailureMessage));
+    }
+
+    [Fact]
+    public void Failure_message_keeps_its_lines_and_loses_the_target_path()
+    {
+        string path = Path.Combine(Root, "a.txt");
+        ResultFile file = Read($"""
+            <TestRun><Results><UnitTestResult testId="t1" testName="A.One" outcome="Failed"><Output><ErrorInfo>
+            <Message>first
+            {path}</Message>
+            </ErrorInfo></Output></UnitTestResult></Results></TestRun>
+            """);
+
+        Assert.Equal("first\na.txt", file.Tests[0].FailureMessage);
     }
 
     [Theory]

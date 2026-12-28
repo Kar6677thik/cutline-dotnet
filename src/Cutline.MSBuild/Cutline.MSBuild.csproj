@@ -10,6 +10,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="Cutline.Experiments" />
     <InternalsVisibleTo Include="Cutline.MSBuild.Tests" />
+    <InternalsVisibleTo Include="Cutline.Trials" />
     <ProjectReference Include="..\Cutline.Core\Cutline.Core.csproj" />
   </ItemGroup>
 

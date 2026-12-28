@@ -16,13 +16,15 @@ public enum TestOutcome
 /// <param name="Assembly">Test assembly relative to the target folder, if reported.</param>
 /// <param name="Duration">Time the test itself took, if reported.</param>
 /// <param name="Interval">When it ran, if reported.</param>
+/// <param name="FailureMessage">Message of a failed test with its line breaks, if reported.</param>
 public sealed record ReportedTest(
     string Id,
     string Name,
     TestOutcome Outcome,
     string? Assembly,
     TimeSpan? Duration,
-    TimeInterval? Interval);
+    TimeInterval? Interval,
+    string? FailureMessage = null);
 
 /// <summary>One result file as the runner wrote it. <c>dotnet test</c> writes one per project and target framework.</summary>
 /// <param name="Name">File name, used only to point the user at it.</param>
@@ -37,7 +39,12 @@ public sealed record ResultFile(
     TimeInterval? Interval,
     IReadOnlyList<ReportedTest> Tests,
     IReadOnlyList<string> Errors,
-    string? Problem = null);
+    string? Problem = null)
+{
+    /// <summary>Run-level errors that no failed test explains. Test adapters also log every failed test as such an error.</summary>
+    public IEnumerable<string> UnexplainedErrors => Errors.Where(error => !Tests.Any(
+        test => test.Outcome == TestOutcome.Failed && error.Contains(test.Name, StringComparison.Ordinal)));
+}
 
 /// <param name="Command">The exact command, program first.</param>
 /// <param name="ExitStatus">Exit status of the command, unchanged.</param>

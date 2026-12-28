@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "exercise": "checkout",
+  "solution": "Checkout.slnx",
+  "sdk": "10.0.401",
+  "seed": 20261227,
+  "baseline": {
+    ".gitignore": "6c5082c7e6de3e350189c67a1aacf757485ecc26e0a3cf96683528565f3e5f12",
+    "Checkout.slnx": "a49edb0774b2aae8cb8adc3d20c6cace849e5026be6c54294f3ff1b9d070b132",
+    "Directory.Build.props": "657996a5a62a889fd5aa7a57f94e25d9fe2786cbe4f7d04d8635af456460ee9c",
+    "Directory.Packages.props": "49917dd1ae61c2dccfc057882941caa2a989fff179fb53a919dc73c43b2a53fa",
+    "global.json": "4e7d5022b2a5a8d02bb951bb264a4c8613eabc332572a0af5f9743d23f23d84e",
+    "nuget.config": "f545a7e2ea14ac53cdfb91217cae67b8ff14275313f6298f9a3331d205b6c948",
+    "src/Checkout/Checkout.csproj": "8d654c44b7bebb6b31a9f2f606927f45b5072193adc4eef8cce3f3cf3b278df3",
+    "src/Checkout/CheckoutCalculator.cs": "87eda19d27a2215ebbf5991f31cefbbdbfc9c12577eb11dc13898daf704e28c8",
+    "src/Checkout/Rates.cs": "28888da51ef8559b2819df4426b72edefba50d0a69fdef2eb8af99bc053877e4",
+    "tests/Checkout.Tests/Checkout.Tests.csproj": "78b6d79891b7bba6ec56eb649c8c25eb570510386d2c3be3035bf64768a5a185",
+    "tests/Checkout.Tests/CheckoutCalculatorTests.cs": "bf00d94d77e7ab3caa0cc33f5d9036f4673b8d6b651e00f7efb45310186d1807"
+  },
+  "target": {
+    "test": "CheckoutTests.CheckoutCalculatorTests.Hundred_dollar_cart_with_ten_dollar_coupon_ships_free",
+    "signature": {
+      "assertion": "Assert.Equal",
+      "expected": "0.00",
+      "actual": "5.00"
+    }
+  },
+  "groups": [
+    {
+      "id": "tax",
+      "title": "Raise the tax rate from 8% to 8.25%",
+      "edits": [
+        {
+          "name": "tax rate",
+          "file": "src/Checkout/Rates.cs",
+          "oldText": "Tax = 0.0800m",
+          "newText": "Tax = 0.0825m"
+        }
+      ]
+    },
+    {
+      "id": "eligibility-basis",
+      "title": "Compare the cart after its discount with the free-shipping threshold",
+      "edits": [
+        {
+          "name": "net basis",
+          "file": "src/Checkout/CheckoutCalculator.cs",
+          "oldText": "eligible = subtotal;",
+          "newText": "eligible = subtotal - discount;"
+        }
+      ]
+    },
+    {
+      "id": "express-fee",
+      "title": "Raise the express fee from $15 to $18",
+      "edits": [
+        {
+          "name": "express fee",
+          "file": "src/Checkout/Rates.cs",
+          "oldText": "ExpressShipping = 15.00m",
+          "newText": "ExpressShipping = 18.00m"
+        }
+      ]
+    },
+    {
+      "id": "coupon-cap",
+      "title": "Lower the largest coupon from $25 to $20",
+      "edits": [
+        {
+          "name": "coupon cap",
+          "file": "src/Checkout/Rates.cs",
+          "oldText": "CouponCap = 25.00m",
+          "newText": "CouponCap = 20.00m"
+        }
+      ]
+    },
+    {
+      "id": "free-shipping-threshold",
+      "title": "Raise the free-shipping threshold from $85 to $95",
+      "edits": [
+        {
+          "name": "threshold",
+          "file": "src/Checkout/Rates.cs",
+          "oldText": "FreeShippingThreshold = 85.00m",
+          "newText": "FreeShippingThreshold = 95.00m"
+        }
+      ]
+    },
+    {
+      "id": "currency-label",
+      "title": "Show the currency as US$ instead of USD",
+      "edits": [
+        {
+          "name": "currency label",
+          "file": "src/Checkout/Rates.cs",
+          "oldText": "CurrencyLabel = \"USD\"",
+          "newText": "CurrencyLabel = \"US$\""
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+exercise: sample
+target test: Shop.CartTests.Ships_free
+target failure: Assert.Equal, expected 0.00, actual 5.00
+guess: {basis, limit}, correct
+conclusion: global-minimum, no smaller combination reproduces the failure
+
+Minimal sets: each reproduces the target failure, and no failing set lies inside it
+  - {basis, limit}: confirmed
+    basis: Use the net amount
+    limit: Raise the limit
+
+Verdicts: 8 of 8 combinations, 15 trial(s)
+  0 edit group(s): 1 pass, 0 same-failure, 0 unresolved
+  1 edit group(s): 3 pass, 0 same-failure, 0 unresolved
+  2 edit group(s): 2 pass, 1 same-failure, 0 unresolved
+  3 edit group(s): 0 pass, 1 same-failure, 0 unresolved
+
+wall time: 22.50 s
+original fixture: unchanged
+scope: these edits, this test and this SDK only; it proves no cause outside the exercise

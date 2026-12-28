@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "runId": "m3-checkout-20261227",
+  "command": "make bench-whodunit REPETITIONS=3",
+  "commit": "uncommitted",
+  "tree": {
+    "sha256": "8138db7d4a66ea30dd7629ffe9c4a19b66f862068982b3e4df01c937ec706e12",
+    "method": "SHA-256 over '<sha256>  <path>' lines of all files below the inputs, in ordinal path order, without bin, obj and Markdown files",
+    "inputs": [
+      "Directory.Build.props",
+      "Directory.Packages.props",
+      "analysis",
+      "experiments",
+      "fixtures",
+      "global.json",
+      "nuget.config",
+      "src"
+    ]
+  },
+  "startedAt": "2026-12-27T09:37:53.7093166+00:00",
+  "finishedAt": "2026-12-27T10:30:01.8252869+00:00",
+  "hardware": {
+    "cpu": "AMD EPYC",
+    "logicalCores": 4,
+    "memoryGiB": 7.8,
+    "shared": "virtual machine shared with other tenants"
+  },
+  "versions": {
+    "operatingSystem": "Debian GNU/Linux 13 (trixie)",
+    "architecture": "X64",
+    "runtime": ".NET 10.0.12",
+    "sdk": "10.0.401",
+    "cutline": "0.1.0",
+    "fixturePackages": {
+      "Microsoft.NET.Test.Sdk": "18.13.0",
+      "xunit.runner.visualstudio": "4.0.2",
+      "xunit.v3.mtp-off": "4.0.4"
+    }
+  },
+  "seeds": {
+    "exercise": 20261227,
+    "use": "orders equally large combinations; the same in every repetition"
+  },
+  "workload": {
+    "fixture": "fixtures/checkout",
+    "repetitions": 3,
+    "guess": "free-shipping-threshold",
+    "baseline": "none: there is no other tool or order to compare with",
+    "environment": {
+      "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+      "DOTNET_CLI_USE_MSBUILD_SERVER": "0",
+      "DOTNET_NOLOGO": "1",
+      "MSBUILDDISABLENODEREUSE": "1",
+      "NuGetAudit": "false",
+      "UseSharedCompilation": "false"
+    }
+  },
+  "rawEvents": {
+    "file": "searches.jsonl",
+    "count": 3,
+    "sha256": "8c15efd35c508a2dd7920b783fcdc2e3292ba0a0d475cb403a7621f3303da28a"
+  },
+  "summary": {
+    "searches": [
+      {
+        "repetition": 1,
+        "conclusion": "global-minimum",
+        "minimalSets": [
+          {
+            "groups": [
+              "eligibility-basis",
+              "free-shipping-threshold"
+            ],
+            "confirmed": true,
+            "unresolvedNeighbours": []
+          }
+        ],
+        "combinations": {
+          "possible": 64,
+          "evaluated": 64,
+          "pass": 48,
+          "sameFailure": 16,
+          "unresolved": 0
+        },
+        "trials": 71,
+        "rechecks": 6,
+        "wallSeconds": 731.7,
+        "originalUnchanged": true
+      },
+      {
+        "repetition": 2,
+        "conclusion": "global-minimum",
+        "minimalSets": [
+          {
+            "groups": [
+              "eligibility-basis",
+              "free-shipping-threshold"
+            ],
+            "confirmed": true,
+            "unresolvedNeighbours": []
+          }
+        ],
+        "combinations": {
+          "possible": 64,
+          "evaluated": 64,
+          "pass": 48,
+          "sameFailure": 16,
+          "unresolved": 0
+        },
+        "trials": 71,
+        "rechecks": 6,
+        "wallSeconds": 766.7,
+        "originalUnchanged": true
+      },
+      {
+        "repetition": 3,
+        "conclusion": "global-minimum",
+        "minimalSets": [
+          {
+            "groups": [
+              "eligibility-basis",
+              "free-shipping-threshold"
+            ],
+            "confirmed": true,
+            "unresolvedNeighbours": []
+          }
+        ],
+        "combinations": {
+          "possible": 64,
+          "evaluated": 64,
+          "pass": 48,
+          "sameFailure": 16,
+          "unresolved": 0
+        },
+        "trials": 71,
+        "rechecks": 6,
+        "wallSeconds": 1331.7,
+        "originalUnchanged": true
+      }
+    ],
+    "searchSeconds": {
+      "median": 766.7,
+      "minimum": 731.7,
+      "maximum": 1331.7,
+      "count": 3
+    },
+    "trialSeconds": {
+      "median": 11.3,
+      "minimum": 4.7,
+      "maximum": 51.1,
+      "count": 213
+    }
+  },
+  "errors": [],
+  "exclusions": [],
+  "limitations": [
+    "One constructed exercise with six edits, two of which were written to interact. It shows that the search works, not how often such pairs occur.",
+    "The conclusion covers these edits, this test and this SDK. It proves no cause outside the exercise.",
+    "Combinations outside the neighbourhood of the answer ran once per search.",
+    "The machine is virtual and shared with other tenants. Their load is part of every time.",
+    "Build servers are off, which makes each trial slower than a build on a developer machine.",
+    "Memory use was not measured."
+  ]
+}

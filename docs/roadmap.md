@@ -6,7 +6,7 @@ Scope comes from [SPEC.md](SPEC.md). A box is ticked only when its check has run
 
 - [x] Rules, attribution guard, specification, design, first decision records
 - [ ] Owner installs the hooks (`make setup`) before the first commit
-- [ ] Owner chooses a licence
+- [x] Licence: MIT, chosen by the owner
 
 ## M1: Explain
 
@@ -29,9 +29,12 @@ Scope comes from [SPEC.md](SPEC.md). A box is ticked only when its check has run
 
 ## M3: Whodunit
 
-- [ ] Checkout fixture with six edits and the $5 regression
-- [ ] Bounded exhaustive search with the verdicts of ADR-0001 (adds `src/Cutline.Trials`)
-- [ ] Flaky case, unrelated failure, broken subset, cancellation and cleanup
+- [x] Checkout fixture with six edits and the $5 regression
+- [x] Bounded exhaustive search with the verdicts of ADR-0001 (adds `src/Cutline.Trials`)
+- [x] Flaky case, unrelated failure, broken subset, cancellation and cleanup
+- [x] The bundled exercise solved three times, raw reports and manifest under `results/`; `make bench-whodunit`
+- [ ] Same checks pass on Windows
+- [ ] Owner reviews ADR-0004 and the `whodunit` contract
 
 ## 1.0
 

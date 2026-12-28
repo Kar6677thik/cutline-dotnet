@@ -7,10 +7,10 @@ RUN_ID ?= bench-$(shell date -u +%Y%m%dT%H%M%SZ)
 RUN_ID := $(RUN_ID)
 TOOL := src/Cutline.Cli/bin/$(CONFIGURATION)/net10.0/cutline.dll
 
-.PHONY: help setup up restore build lint guard test cov smoke check bench report
+.PHONY: help setup up restore build lint guard test cov smoke check bench bench-whodunit report
 
 help: ## List targets
-	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*## "}{printf "  %-10s %s\n", $$1, $$2}'
+	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*## "}{printf "  %-14s %s\n", $$1, $$2}'
 
 setup: ## Install the git hooks for this clone
 	git config core.hooksPath scripts/hooks
@@ -41,7 +41,7 @@ cov: test ## Run every test, then the unit tests again with the coverage gate fo
 	  --collect "Code Coverage;Format=cobertura" --results-directory artifacts/coverage
 	find artifacts/coverage -name '*.cobertura.xml' -exec sh scripts/coverage-gate.sh $(MIN_COVERAGE) {} +
 
-smoke: build ## Build and test the fixture, then compare plans from a restored copy
+smoke: build ## Build and test the fixtures, compare plans from a restored copy, and interrupt a search
 	sh scripts/smoke.sh $(TOOL)
 
 check: guard lint cov smoke ## Everything that must pass before a change is done
@@ -49,6 +49,10 @@ check: guard lint cov smoke ## Everything that must pass before a change is done
 bench: ## Measure on the fixture and write results/$(RUN_ID); set RUN_ID, REPETITIONS, SEED
 	$(WRAP) $(MAKE) build CONFIGURATION=Release
 	sh experiments/run.sh results/$(RUN_ID) Release
+
+bench-whodunit: ## Solve the bundled exercise and write results/$(RUN_ID); set RUN_ID, REPETITIONS
+	$(WRAP) $(MAKE) build CONFIGURATION=Release
+	sh experiments/whodunit.sh results/$(RUN_ID) Release
 
 report: build ## Rewrite the report of results/$(RUN_ID) from its raw data
 	dotnet analysis/Cutline.Analysis/bin/$(CONFIGURATION)/net10.0/Cutline.Analysis.dll results/$(RUN_ID)

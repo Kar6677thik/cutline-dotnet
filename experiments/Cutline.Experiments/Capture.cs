@@ -23,48 +23,17 @@ internal sealed class Capture(string tool, string fixture, string results, int r
 
     public async Task RunAsync(CancellationToken cancellationToken)
     {
-        DirectoryInfo work = Directory.CreateTempSubdirectory("cutline-bench-");
-        try
+        using FixtureCopy copy = await FixtureCopy.CreateAsync(fixture, cancellationToken).ConfigureAwait(false);
+        var session = new Session(copy.Target, copy.Environment, cancellationToken);
+        await RecordAsync(session, WarmUpScenario, BuildWorkers, EventKind.Build, true, 0, BuildCommand).ConfigureAwait(false);
+        foreach (int workers in Shuffle(WorkerBudgets))
         {
-            string target = Path.Combine(work.FullName, "target");
-            CopyDirectory(fixture, target);
-            var environment = new Dictionary<string, string>
-            {
-                ["CUTLINE_CACHE_DIR"] = Path.Combine(work.FullName, "cache"),
-                ["GIT_CONFIG_GLOBAL"] = Path.Combine(work.FullName, "no-such-config"),
-                ["GIT_CONFIG_NOSYSTEM"] = "1",
-            };
-            var session = new Session(target, environment, cancellationToken);
-            foreach (string[] command in new string[][]
-            {
-                ["git", "init", "-q"],
-                ["git", "add", "."],
-                ["git", "-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid", "commit", "-q", "-m", "fixture"],
-            })
-            {
-                await BenchTool.RequireAsync(target, command, environment, cancellationToken).ConfigureAwait(false);
-            }
-
-            await RecordAsync(session, WarmUpScenario, BuildWorkers, EventKind.Build, true, 0, BuildCommand).ConfigureAwait(false);
-            foreach (int workers in Shuffle(WorkerBudgets))
-            {
-                await RecordAsync(session, WarmUpScenario, workers, EventKind.Cutline, true, 0, CutlineCommand(workers)).ConfigureAwait(false);
-            }
-
-            foreach (Scenario scenario in Shuffle(Scenario.All))
-            {
-                await RunScenarioAsync(session, scenario).ConfigureAwait(false);
-            }
+            await RecordAsync(session, WarmUpScenario, workers, EventKind.Cutline, true, 0, CutlineCommand(workers)).ConfigureAwait(false);
         }
-        finally
-        {
-            // Git marks objects read-only, which blocks deletion on Windows.
-            foreach (FileInfo file in work.EnumerateFiles("*", SearchOption.AllDirectories))
-            {
-                file.IsReadOnly = false;
-            }
 
-            work.Delete(recursive: true);
+        foreach (Scenario scenario in Shuffle(Scenario.All))
+        {
+            await RunScenarioAsync(session, scenario).ConfigureAwait(false);
         }
     }
 
@@ -149,20 +118,6 @@ internal sealed class Capture(string tool, string fixture, string results, int r
         T[] shuffled = [.. items];
         _random.Shuffle(shuffled);
         return shuffled;
-    }
-
-    private static void CopyDirectory(string source, string destination)
-    {
-        Directory.CreateDirectory(destination);
-        foreach (string file in Directory.EnumerateFiles(source))
-        {
-            File.Copy(file, Path.Combine(destination, Path.GetFileName(file)));
-        }
-
-        foreach (string directory in Directory.EnumerateDirectories(source).Where(path => Path.GetFileName(path) is not ("bin" or "obj")))
-        {
-            CopyDirectory(directory, Path.Combine(destination, Path.GetFileName(directory)));
-        }
     }
 
     private sealed record Session(string Target, IReadOnlyDictionary<string, string> Environment, CancellationToken CancellationToken);

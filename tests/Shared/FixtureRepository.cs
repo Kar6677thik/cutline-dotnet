@@ -4,7 +4,7 @@ using System.Security.Cryptography;
 namespace Cutline.Tests.Shared;
 
 /// <summary>
-/// A disposable git repository holding a copy of the storefront fixture and one commit. Isolated from the
+/// A disposable git repository holding a copy of a bundled fixture and one commit. Isolated from the
 /// user's git configuration; the bundled fixture itself is never modified.
 /// </summary>
 internal sealed class FixtureRepository : IDisposable
@@ -12,9 +12,9 @@ internal sealed class FixtureRepository : IDisposable
     private static readonly string[] BuildFolders = ["bin", "obj"];
     private readonly DirectoryInfo _directory = Directory.CreateTempSubdirectory("cutline-fixture-");
 
-    public FixtureRepository()
+    public FixtureRepository(string fixture = "storefront")
     {
-        CopyDirectory(Path.Combine(SourceRoot(), "fixtures", "storefront"), Root);
+        CopyDirectory(Path.Combine(SourceRoot(), "fixtures", fixture), Root);
         Git("init", "-q", "-b", "main");
         CommitAll("fixture");
         BaseCommit = Git("rev-parse", "HEAD").Trim();

@@ -30,6 +30,11 @@ internal sealed record RunCommand(
     TimeSpan Timeout,
     OutputFormat Format) : Command;
 
+/// <param name="Request">Fixture folder and trial limit.</param>
+/// <param name="Guess">Group ids named on the command line, or null.</param>
+/// <param name="Format">How to print the report.</param>
+internal sealed record WhodunitCommand(WhodunitRequest Request, IReadOnlyList<string>? Guess, OutputFormat Format) : Command;
+
 /// <summary>Parses arguments strictly: unknown, repeated or missing options are errors, never ignored.</summary>
 internal static class CommandLine
 {
@@ -38,10 +43,12 @@ internal static class CommandLine
           cutline plan --solution <path> --base <commit> [--plain|--json]
           cutline why <project> --solution <path> --base <commit>
           cutline run --solution <path> [--timeout-minutes <n>] [--plain|--json] [-- <dotnet test arguments>]
+          cutline whodunit --fixture <directory> [--guess <group>[,<group>...]] [--timeout-minutes <n>] [--plain|--json]
 
         plan   List every test project with the evidence for its place in the proposed order. Runs no tests.
         why    Explain one project: the shortest reference path to a change, and how ties were broken.
         run    Run 'dotnet test' for the whole solution and report complete results. Skips and reorders nothing.
+        whodunit  Find the smallest set of edits that reproduces a known failure, by testing every combination on copies.
 
         The base commit is compared with the working tree, including staged and untracked files.
         Cutline evaluates the solution with MSBuild, which can run code from it. Use trusted solutions only.
@@ -50,9 +57,15 @@ internal static class CommandLine
         otherwise, and keeps results in a per-user cache; set CUTLINE_CACHE_DIR to move it.
         Arguments after '--' may be: --no-build, --no-restore, --nologo, --configuration <name>, -m:<count>.
 
+        whodunit accepts only exercises in the format of the bundled fixtures/checkout. It builds and runs their code, so use
+        trusted ones only. It asks for a guess on a terminal, prints progress to stderr, and stops each trial after 5 minutes
+        unless told otherwise.
+
         Exit codes of plan and why: 0 plan produced, 2 invalid request, 3 git, SDK or solution unusable, 130 cancelled.
         Exit code of run: that of dotnet test. Without a report on stdout: 2 invalid request, 3 dotnet or cache unusable
         or time limit reached, 130 cancelled.
+        Exit codes of whodunit: 0 global minimum found, 1 no such claim (see the report), 2 invalid request or exercise,
+        3 dotnet, its SDK or the temp folder unusable, 130 cancelled (with a partial report).
 
         """;
 
@@ -73,13 +86,16 @@ internal static class CommandLine
             case "why":
                 if (options.Format != OutputFormat.Default)
                 {
-                    throw new InvalidRequestException("--plain and --json apply to 'plan' and 'run' only; 'why' is always plain text.");
+                    throw new InvalidRequestException("--plain and --json do not apply to 'why', which is always plain text.");
                 }
 
                 return new WhyCommand(options.ToRequest(), options.SingleOperand("project"));
             case "run":
                 options.RejectOperands();
                 return options.ToRun();
+            case "whodunit":
+                options.RejectOperands();
+                return options.ToWhodunit();
             default:
                 throw new InvalidRequestException($"Unknown command '{arguments[0]}'.");
         }
@@ -89,11 +105,15 @@ internal static class CommandLine
     {
         private const int DefaultTimeoutMinutes = 60;
         private const int LongestTimeoutMinutes = 24 * 60;
+        private const int DefaultTrialMinutes = 5;
+        private const int LongestTrialMinutes = 60;
 
         private readonly List<string> _operands = [];
         private string? _solution;
         private string? _base;
         private string? _timeout;
+        private string? _fixture;
+        private string? _guess;
         private string[]? _forwarded;
 
         public OutputFormat Format { get; private set; }
@@ -111,6 +131,12 @@ internal static class CommandLine
                         break;
                     case "--base":
                         _base = ReadValue(argument, _base, remaining);
+                        break;
+                    case "--fixture":
+                        _fixture = ReadValue(argument, _fixture, remaining);
+                        break;
+                    case "--guess":
+                        _guess = ReadValue(argument, _guess, remaining);
                         break;
                     case "--timeout-minutes":
                         _timeout = ReadValue(argument, _timeout, remaining);
@@ -138,9 +164,10 @@ internal static class CommandLine
 
         public PlanRequest ToRequest()
         {
+            RejectWhodunitOptions();
             if (_timeout is not null || _forwarded is not null)
             {
-                throw new InvalidRequestException("--timeout-minutes and '--' apply to 'run' only.");
+                throw new InvalidRequestException("--timeout-minutes and '--' do not apply to 'plan' and 'why'.");
             }
 
             string solution = _solution ?? throw new InvalidRequestException("--solution <path> is required.");
@@ -150,6 +177,7 @@ internal static class CommandLine
 
         public RunCommand ToRun()
         {
+            RejectWhodunitOptions();
             if (_base is not null)
             {
                 throw new InvalidRequestException("--base does not apply to 'run', which always runs the whole solution.");
@@ -158,7 +186,21 @@ internal static class CommandLine
             string solution = _solution ?? throw new InvalidRequestException("--solution <path> is required.");
             string[] forwarded = _forwarded ?? [];
             ForwardedArguments.Check(forwarded);
-            return new RunCommand(ExistingSolution(solution), forwarded, Timeout(), Format);
+            return new RunCommand(ExistingSolution(solution), forwarded, Timeout(DefaultTimeoutMinutes, LongestTimeoutMinutes), Format);
+        }
+
+        public WhodunitCommand ToWhodunit()
+        {
+            if (_solution is not null || _base is not null || _forwarded is not null)
+            {
+                throw new InvalidRequestException("--solution, --base and '--' do not apply to 'whodunit', which takes them from the exercise.");
+            }
+
+            string fixture = _fixture ?? throw new InvalidRequestException("--fixture <directory> is required.");
+            return new WhodunitCommand(
+                new WhodunitRequest(Path.GetFullPath(fixture), Timeout(DefaultTrialMinutes, LongestTrialMinutes)),
+                _guess is null ? null : GuessSource.Split(_guess),
+                Format);
         }
 
         public void RejectOperands()
@@ -176,6 +218,14 @@ internal static class CommandLine
             _ => throw new InvalidRequestException($"Unexpected argument '{_operands[1]}'."),
         };
 
+        private void RejectWhodunitOptions()
+        {
+            if (_fixture is not null || _guess is not null)
+            {
+                throw new InvalidRequestException("--fixture and --guess apply to 'whodunit' only.");
+            }
+        }
+
         private static string ExistingSolution(string solution)
         {
             string fullPath = Path.GetFullPath(solution);
@@ -189,17 +239,17 @@ internal static class CommandLine
                 : throw new InvalidRequestException($"'{solution}' does not exist.");
         }
 
-        private TimeSpan Timeout()
+        private TimeSpan Timeout(int defaultMinutes, int longestMinutes)
         {
             if (_timeout is null)
             {
-                return TimeSpan.FromMinutes(DefaultTimeoutMinutes);
+                return TimeSpan.FromMinutes(defaultMinutes);
             }
 
             return int.TryParse(_timeout, NumberStyles.None, CultureInfo.InvariantCulture, out int minutes)
-                && minutes is >= 1 and <= LongestTimeoutMinutes
+                && minutes >= 1 && minutes <= longestMinutes
                     ? TimeSpan.FromMinutes(minutes)
-                    : throw new InvalidRequestException($"--timeout-minutes needs a whole number from 1 to {LongestTimeoutMinutes}.");
+                    : throw new InvalidRequestException($"--timeout-minutes needs a whole number from 1 to {longestMinutes}.");
         }
 
         private void SetFormat(OutputFormat format)

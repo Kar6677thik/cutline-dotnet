@@ -3,8 +3,10 @@ using Cutline.Cli;
 using Cutline.Core.Application;
 using Cutline.Core.Domain;
 using Cutline.MSBuild;
+using Cutline.Trials;
 
 const int Success = 0;
+const int NoGlobalMinimum = 1;
 const int InvalidRequest = 2;
 const int EnvironmentFailure = 3;
 const int Cancelled = 130;
@@ -81,10 +83,36 @@ static async Task<(string Output, int ExitCode)> RunAsync(Command command, Cance
             return (
                 run.Format == OutputFormat.Json ? JsonRunFormatter.Format(recorded) : Text(run.Format).FormatRun(recorded),
                 recorded.Report.ExitStatus);
+        case WhodunitCommand whodunit:
+            using (var runner = new DotnetTrialRunner(whodunit.Request.FixtureDirectory, ReportProblem))
+            {
+                bool interactive = !Console.IsInputRedirected && !Console.IsErrorRedirected && whodunit.Format != OutputFormat.Json;
+                WhodunitReport solved = await new SolveExercise(
+                        new ExerciseReader(),
+                        new GuessSource(whodunit.Guess, interactive, Console.In, Console.Error),
+                        runner,
+                        (exercise, trial) => Console.Error.WriteLine(TextFormatter.FormatProgress(exercise, trial)),
+                        TimeProvider.System)
+                    .ExecuteAsync(whodunit.Request, cancellationToken)
+                    .ConfigureAwait(false);
+                return (
+                    whodunit.Format == OutputFormat.Json ? JsonWhodunitFormatter.Format(solved) : Text(whodunit.Format).FormatWhodunit(solved),
+                    ExitCodeOf(solved));
+            }
+
         default:
             return (CommandLine.Usage, Success);
     }
 }
+
+static int ExitCodeOf(WhodunitReport report) => report.Conclusion.Kind switch
+{
+    ConclusionKind.Cancelled => Cancelled,
+    ConclusionKind.GlobalMinimum when report.OriginalUnchanged => Success,
+    _ => NoGlobalMinimum,
+};
+
+static void ReportProblem(string message) => Console.Error.WriteLine($"cutline: {message}");
 
 static TextFormatter Text(OutputFormat format) => new(useColor: format == OutputFormat.Default
     && !Console.IsOutputRedirected
