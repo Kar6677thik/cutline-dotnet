@@ -35,7 +35,9 @@ jobs:
       - run: dotnet restore Cutline.slnx --locked-mode
       - run: dotnet format Cutline.slnx --verify-no-changes --no-restore
       - run: dotnet build Cutline.slnx --no-restore
-      - run: dotnet test Cutline.slnx --no-build
+      # One test project at a time. Three of them start many child builds; side by side they can starve a runner
+      # until the next test host misses its 90 s connection limit and the run aborts without a failed test.
+      - run: dotnet test Cutline.slnx --no-build -m:1
       - run: >-
           dotnet test tests/Cutline.Core.Tests --no-build
           --collect "Code Coverage;Format=cobertura" --results-directory artifacts/coverage
