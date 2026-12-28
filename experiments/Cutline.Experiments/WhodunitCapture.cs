@@ -85,12 +85,19 @@ internal sealed class WhodunitCapture(string tool, string fixture, string result
         string[] lines =
         [
             .. new DirectoryInfo(root).EnumerateFileSystemInfos("*", SearchOption.AllDirectories)
-                .Select(entry => string.Create(
-                    CultureInfo.InvariantCulture,
-                    $"{Path.GetRelativePath(root, entry.FullName)} {entry.LastWriteTimeUtc.Ticks} {(entry is FileInfo ? Provenance.Hash(entry.FullName) : "folder")}\n"))
+                .Select(entry => Describe(root, entry))
                 .Order(StringComparer.Ordinal),
         ];
         return (lines.Length, Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(string.Concat(lines)))));
+    }
+
+    private static string Describe(string root, FileSystemInfo entry)
+    {
+        // Enumeration on Windows returns the times stored in the parent folder, which NTFS may update late.
+        entry.Refresh();
+        return string.Create(
+            CultureInfo.InvariantCulture,
+            $"{Path.GetRelativePath(root, entry.FullName)} {entry.LastWriteTimeUtc.Ticks} {(entry is FileInfo ? Provenance.Hash(entry.FullName) : "folder")}\n");
     }
 }
 

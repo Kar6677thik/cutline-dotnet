@@ -35,6 +35,9 @@ public sealed class ExerciseReader : IExerciseSource
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         foreach (FileSystemInfo entry in Walk(new DirectoryInfo(fixtureDirectory), _ => true).OrderBy(entry => entry.FullName, StringComparer.Ordinal))
         {
+            // Enumeration on Windows returns the times stored in the parent folder, which NTFS may update late. A stale
+            // time could raise a false alarm or hide a real change, so ask the entry itself.
+            entry.Refresh();
             string content = entry is FileInfo { LinkTarget: null } file
                 ? Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(file.FullName)))
                 : entry.LinkTarget ?? string.Empty;
